@@ -104,7 +104,12 @@ class Evaluator(Transformer):
     def divide(self, left, right):
         return calculate(divide_numbers, left, right)
 
-    def square_root(self, _operator, value):
+    def named_operation(self, name, value):
+        if name != "sqrt":
+            raise ConfigError(f"неизвестная операция «{name}»")
+        return self.square_root(value)
+
+    def square_root(self, value):
         return calculate(lambda number: sqrt_number(Decimal(number)), value)
 
 

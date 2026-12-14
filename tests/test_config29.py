@@ -36,6 +36,7 @@ class ConfigTests(unittest.TestCase):
             ".{/ 0x5 0x2}.": "2.5",
             ".{sqrt() 0x51}.": "9",
             ".{sqrt 0x4}.": "2",
+            "(define sqrt 0x7); .{sqrt}.": "7",
             ".{sqrt() 0x2}.": "1.414213562373095048801688724",
         }
         for source, expected in cases.items():
