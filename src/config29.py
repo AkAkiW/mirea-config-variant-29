@@ -43,13 +43,6 @@ def divide_numbers(left, right):
     return Decimal(left) / Decimal(right)
 
 
-def sqrt_number(value):
-    """Найти квадратный корень неотрицательного числа."""
-    if value.is_signed() and value:
-        raise ConfigError("sqrt требует неотрицательного числа")
-    return value.sqrt()
-
-
 @v_args(inline=True)
 class Evaluator(Transformer):
     """Вычислить дерево Lark в порядке следования объявлений."""
@@ -110,7 +103,13 @@ class Evaluator(Transformer):
         return self.square_root(value)
 
     def square_root(self, value):
-        return calculate(lambda number: sqrt_number(Decimal(number)), value)
+        return calculate(self.sqrt, value)
+
+    @staticmethod
+    def sqrt(value):
+        if value < 0:
+            raise ConfigError("sqrt требует неотрицательного числа")
+        return Decimal(value).sqrt()
 
 
 def parse_config(source):
@@ -148,9 +147,8 @@ def write_value(element, value):
         for name, item in value.items():
             write_value(ET.SubElement(element, name), item)
     elif isinstance(value, Decimal):
-        element.text = format(value, "f")
-        if "." in element.text:
-            element.text = element.text.rstrip("0").rstrip(".")
+        text = format(value, "f")
+        element.text = text.rstrip("0").rstrip(".") if "." in text else text
     else:
         element.text = str(value)
 
