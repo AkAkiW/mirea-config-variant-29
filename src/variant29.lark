@@ -1,0 +1,32 @@
+start: definition* value
+definition: "(define" NAME value ")" ";"
+?value: HEX -> number
+      | dictionary
+      | expression
+dictionary: "[" [entry ("," entry)* ","?] "]"
+entry: NAME "=>" value
+
+expression: ".{" operation "}."
+?operation: "+" operand operand -> add
+          | "-" operand operand -> subtract
+          | "*" operand operand -> multiply
+          | "/" operand operand -> divide
+          | SQRT operand -> square_root
+          | operand
+?operand: HEX -> number
+        | DECIMAL -> decimal_number
+        | NAME -> reference
+        | expression
+
+HEX: /0[xX][0-9a-fA-F]+(?![a-zA-Z0-9])/
+DECIMAL: /[0-9]+(?![a-zA-Z0-9])/
+NAME: /[a-zA-Z]+/
+SQRT.2: /sqrt\(\)|sqrt(?![a-zA-Z])/
+LINE_COMMENT.3: /(?m:^[ \t]*\*[^\r\n]*)/
+BLOCK_COMMENT: /\{\{!--[\s\S]*?--\}\}/
+%import common.WS_INLINE
+%import common.NEWLINE
+%ignore WS_INLINE
+%ignore NEWLINE
+%ignore LINE_COMMENT
+%ignore BLOCK_COMMENT
